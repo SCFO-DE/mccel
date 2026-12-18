@@ -40,9 +40,10 @@ namespace userspace_backend.Model.AccelDefinitions
             var accelArgsData = new float[AccelArgs.MaxLutPoints*2];
             Data.ModelValue.Data.Select(Convert.ToSingle).ToArray().CopyTo(accelArgsData, 0);
 
-            return new AccelArgs
+            return userspace_backend.Common.DriverDefaults.Args() with
             {
                 mode = AccelMode.lut,
+                gain = ApplyAs.ModelValue == LookupTableAccel.LookupTableType.Velocity,
                 data = accelArgsData,
                 length = Data.ModelValue.Data.Length,
             };

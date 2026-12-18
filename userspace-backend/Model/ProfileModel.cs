@@ -66,11 +66,12 @@ namespace userspace_backend.Model
             XCurvePreview = xCurvePreview;
             YCurvePreview = yCurvePreview;
 
-            // Name and Output DPI do not need to generate a new curve preview
+            // The name does not need to generate a new curve preview
             Name!.PropertyChanged += AnyNonPreviewPropertyChangedEventHandler;
-            OutputDPI.PropertyChanged += AnyNonPreviewPropertyChangedEventHandler;
 
-            // The rest of settings should generate a new curve preview
+            // The rest of settings should generate a new curve preview (the preview
+            // includes the output DPI, so it is stale without it)
+            OutputDPI.PropertyChanged += AnyCurvePreviewPropertyChangedEventHandler;
             YXRatio.PropertyChanged += AnyCurvePreviewPropertyChangedEventHandler;
             Acceleration.AnySettingChanged += AnyCurveSettingCollectionChangedEventHandler;
             Hidden.AnySettingChanged += AnyCurveSettingCollectionChangedEventHandler;

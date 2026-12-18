@@ -498,6 +498,9 @@ public:
         void set(Profile^ val)
         {
             instance->init(val);
+            ra::speed_args speedArgs;
+            Marshal::StructureToPtr(val->inputSpeedArgs, IntPtr(&speedArgs), false);
+            speed_instance->speed_calculator.init(speedArgs);
         }
 
     }
@@ -747,6 +750,19 @@ public:
                 cfg->accels->Add(gcnew ManagedAccel(prof));
             }
             return gcnew Tuple<DriverConfig^, String^>(cfg, nullptr);
+        }
+    }
+
+    // false: the driver holds no settings, the mouse is raw (read only)
+    static bool IsRunning()
+    {
+        try {
+            ra::io_base base_data{};
+            ra::io_control(ra::READ, NULL, 0, &base_data, sizeof(ra::io_base));
+            return base_data.modifier_data_size > 0;
+        }
+        catch (const std::exception& e) {
+            throw gcnew InteropException(e);
         }
     }
 

@@ -61,7 +61,7 @@ namespace userspace_backend.Model.AccelDefinitions
             return acceleration;
         }
 
-        public AccelArgs MapToDriver() => ((IAccelDefinitionModel)Selected)?.MapToDriver() ?? new AccelArgs();
+        public AccelArgs MapToDriver() => ((IAccelDefinitionModel)Selected)?.MapToDriver() ?? userspace_backend.Common.DriverDefaults.Args();
 
         protected override bool TryMapEditableSettingsFromData(Acceleration data)
         {
@@ -77,13 +77,13 @@ namespace userspace_backend.Model.AccelDefinitions
             else
                 result &= Anisotropy.TryMapFromData(new Anisotropy
                 {
-                    Domain = new Vector2(),
-                    Range = new Vector2(),
+                    Domain = new Vector2() { X = 1, Y = 1 },
+                    Range = new Vector2() { X = 1, Y = 1 },
                     LPNorm = 2.0,
-                    CombineXYComponents = false
+                    CombineXYComponents = true
                 });
 
-            result &= Coalescion.TryMapFromData(data?.Coalescion);
+            result &= Coalescion.TryMapFromData(data?.Coalescion ?? new Coalescion());
             result &= Selected.TryMapFromData(data);
             return result;
         }

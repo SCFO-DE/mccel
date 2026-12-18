@@ -165,7 +165,7 @@ namespace userspace_backend
                 AnisotropyModel.CombineXYComponentsDIKey, (IServiceProvider services, object? key) =>
                     new EditableSettingV2<bool>(
                         displayName: "Combine X and Y Components",
-                        initialValue: false,
+                        initialValue: true,
                         parser: services.GetRequiredService<IUserInputParser<bool>>(),
                         validator: services.GetRequiredService<IModelValueValidator<bool>>()));
 
@@ -269,14 +269,14 @@ namespace userspace_backend
                 SynchronousAccelerationDefinitionModel.SyncSpeedDIKey, (IServiceProvider services, object? key) =>
                     new EditableSettingV2<double>(
                         displayName: "Sync Speed",
-                        15,
+                        5,
                         parser: services.GetRequiredService<IUserInputParser<double>>(),
                         validator: services.GetRequiredService<IModelValueValidator<double>>()));
             services.AddKeyedTransient<IEditableSettingSpecific<double>>(
                 SynchronousAccelerationDefinitionModel.MotivityDIKey, (IServiceProvider services, object? key) =>
                     new EditableSettingV2<double>(
                         displayName: "Motivity",
-                        1.4,
+                        1.5,
                         parser: services.GetRequiredService<IUserInputParser<double>>(),
                         validator: services.GetRequiredService<IModelValueValidator<double>>()));
             services.AddKeyedTransient<IEditableSettingSpecific<double>>(
@@ -303,7 +303,7 @@ namespace userspace_backend
                 LinearAccelerationDefinitionModel.AccelerationDIKey, (IServiceProvider services, object? key) =>
                     new EditableSettingV2<double>(
                         displayName: "Acceleration",
-                        0.01,
+                        0.005,
                         parser: services.GetRequiredService<IUserInputParser<double>>(),
                         validator: services.GetRequiredService<IModelValueValidator<double>>()));
             services.AddKeyedTransient<IEditableSettingSpecific<double>>(
@@ -317,7 +317,7 @@ namespace userspace_backend
                 LinearAccelerationDefinitionModel.CapDIKey, (IServiceProvider services, object? key) =>
                     new EditableSettingV2<double>(
                         displayName: "Cap",
-                        0,
+                        1.5,
                         parser: services.GetRequiredService<IUserInputParser<double>>(),
                         validator: services.GetRequiredService<IModelValueValidator<double>>()));
 
@@ -330,7 +330,7 @@ namespace userspace_backend
                 ClassicAccelerationDefinitionModel.AccelerationDIKey, (IServiceProvider services, object? key) =>
                     new EditableSettingV2<double>(
                         displayName: "Acceleration",
-                        0.01,
+                        0.005,
                         parser: services.GetRequiredService<IUserInputParser<double>>(),
                         validator: services.GetRequiredService<IModelValueValidator<double>>()));
             services.AddKeyedTransient<IEditableSettingSpecific<double>>(
@@ -351,7 +351,7 @@ namespace userspace_backend
                 ClassicAccelerationDefinitionModel.CapDIKey, (IServiceProvider services, object? key) =>
                     new EditableSettingV2<double>(
                         displayName: "Cap",
-                        0,
+                        1.5,
                         parser: services.GetRequiredService<IUserInputParser<double>>(),
                         validator: services.GetRequiredService<IModelValueValidator<double>>()));
 
@@ -385,7 +385,7 @@ namespace userspace_backend
                 PowerAccelerationDefinitionModel.CapDIKey, (IServiceProvider services, object? key) =>
                     new EditableSettingV2<double>(
                         displayName: "Cap",
-                        0,
+                        1.5,
                         parser: services.GetRequiredService<IUserInputParser<double>>(),
                         validator: services.GetRequiredService<IModelValueValidator<double>>()));
 
@@ -527,7 +527,7 @@ namespace userspace_backend
                 DeviceModel.PollRateDIKey, (IServiceProvider services, object? key) =>
                     new EditableSettingV2<int>(
                         displayName: "Polling Rate",
-                        initialValue: 1000,
+                        initialValue: 0,   // automatic
                         parser: services.GetRequiredService<IUserInputParser<int>>(),
                         validator: services.GetRequiredService<IModelValueValidator<int>>()));
             services.AddKeyedTransient<IEditableSettingSpecific<bool>>(

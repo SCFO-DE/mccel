@@ -49,7 +49,8 @@ namespace userspace_backend.Model
 
         public ReadOnlyObservableCollection<IProfileModel> Profiles => Elements;
 
-        public IProfileModel? DefaultProfile => Elements.FirstOrDefault(p => p.Name.ModelValue == "default");
+        // Case-insensitive: the profile is created as "Default", so an exact "default" match never found it.
+        public IProfileModel? DefaultProfile => Elements.FirstOrDefault(p => string.Equals(p.Name.ModelValue, "default", StringComparison.OrdinalIgnoreCase));
 
         public bool TryGetProfile(string name, out IProfileModel? profile) => TryGetElement(name, out profile);
 

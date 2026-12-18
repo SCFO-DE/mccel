@@ -1,4 +1,5 @@
-﻿using System;
+﻿using userspace_backend.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +17,24 @@ namespace userspace_backend
         void Load();
 
         void Apply();
+
+        /// <summary>
+        /// Checks the settings and builds what the driver would get; null when they can't
+        /// be sent (see LastApplyError). Quick, no driver access.
+        /// </summary>
+        DriverConfig? PrepareApply();
+
+        /// <summary>Sends a prepared config. Blocks about a second; safe on another thread.</summary>
+        void WriteToDriver(DriverConfig config);
+
+        /// <summary>Makes the mouse raw. Blocks about a second.</summary>
+        void StopDriver();
+
+        /// <summary>What the driver holds as JSON, "" for nothing. Read only, quick.</summary>
+        string ReadDriver();
+
+        /// <summary>Why the last Apply did not reach the driver; null when it did.</summary>
+        string? LastApplyError { get; }
 
         void SaveToDisk();
 
@@ -221,44 +240,86 @@ namespace userspace_backend
             }
         }
 
+        public string? LastApplyError { get; private set; }
+
         public void Apply()
         {
-            logger.LogInformation("Apply clicked");
+            DriverConfig? config = PrepareApply();
+            if (config == null)
+            {
+                return;
+            }
+
+            try
+            {
+                WriteToDriver(config);
+            }
+            catch (Exception ex)
+            {
+                LastApplyError = "the driver refused the settings: " + ex.Message;
+            }
+
+            WriteSettingsToDisk();
+        }
+
+        public DriverConfig? PrepareApply()
+        {
+            logger.LogInformation("Apply");
+            LastApplyError = null;
 
             MappingModel? mappingToApply = Mappings.GetMappingToSetActive();
             if (mappingToApply == null)
             {
                 logger.LogWarning("Apply: no active mapping to apply");
-                WriteSettingsToDisk();
-                return;
+                LastApplyError = "no active mapping";
+                return null;
             }
 
-            DriverConfig? config = null;
             try
             {
-                config = MapToDriverConfig(mappingToApply);
+                DriverConfig config = MapToDriverConfig(mappingToApply);
                 LogDriverConfigSummary(mappingToApply, config);
                 LogDriverConfigJson(config);
+
+                // The official app never sends settings its validator rejects; neither do we.
+                string? invalid = config.Errors();
+                if (invalid == null)
+                {
+                    return config;
+                }
+
+                logger.LogError("Apply: settings rejected before the driver: {Errors}", invalid);
+                LastApplyError = invalid.Replace("\r", "").Replace('\n', ' ').Replace('\t', ' ').Trim();
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Apply: error building DriverConfig");
+                LastApplyError = "settings could not be turned into a driver config: " + ex.Message;
             }
 
-            if (config != null)
+            return null;
+        }
+
+        public void StopDriver()
+        {
+            driverConfigActivator.Reset();
+            logger.LogInformation("Stopped: the mouse is raw");
+        }
+
+        public string ReadDriver() => driverConfigActivator.ReadActive();
+
+        public void WriteToDriver(DriverConfig config)
+        {
+            try
             {
-                try
-                {
-                    driverConfigActivator.Write(config);
-                    logger.LogInformation("Apply: driver.Activate() succeeded");
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError(ex, "Apply: driver.Activate() failed");
-                }
+                driverConfigActivator.Write(config);
+                logger.LogInformation("Apply: driver.Activate() succeeded");
             }
-
-            WriteSettingsToDisk();
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Apply: driver.Activate() failed");
+                throw;
+            }
         }
 
         private void LogDriverConfigSummary(MappingModel mapping, DriverConfig config)
@@ -371,15 +432,11 @@ namespace userspace_backend
                 id = deviceModel.HardwareID.ModelValue,
                 name = deviceModel.Name.ModelValue,
                 profile = profileName,
-                config = new DeviceConfig()
+                config = DriverDefaults.Device() with
                 {
                     disable = deviceModel.Ignore.ModelValue,
                     dpi = deviceModel.DPI.ModelValue,
                     pollingRate = deviceModel.PollRate.ModelValue,
-                    pollTimeLock = false,
-                    setExtraInfo = false,
-                    maximumTime = 200,
-                    minimumTime = 0.1,
                 }
             };
         }

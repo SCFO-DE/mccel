@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -40,7 +40,23 @@ namespace userspace_backend.Model.AccelDefinitions
 
         public IEditableSettingSpecific<bool> Gain { get; set; }
 
-        public AccelArgs MapToDriver() => ((IAccelDefinitionModel)Selected)?.MapToDriver() ?? new AccelArgs();
+        // The gain switch lives here, not on the curve models, so it has to be added to
+        // what they produce. Upstream left it out of both: the driver always got
+        // gain = false (velocity mode) and the setting was lost on every save.
+        public AccelArgs MapToDriver()
+        {
+            var args = ((IAccelDefinitionModel)Selected)?.MapToDriver() ?? userspace_backend.Common.DriverDefaults.Args();
+            args.gain = Gain.ModelValue;
+            return args;
+        }
+
+        public override FormulaAccel MapToData()
+        {
+            var data = base.MapToData();
+            if (data != null)
+                data.Gain = Gain.ModelValue;
+            return data;
+        }
 
         protected override bool TryMapEditableSettingsCollectionsFromData(FormulaAccel data)
         {
@@ -49,7 +65,11 @@ namespace userspace_backend.Model.AccelDefinitions
 
         protected override bool TryMapEditableSettingsFromData(FormulaAccel data)
         {
-            return Gain.TryUpdateModelDirectly(data.Gain);
+            // Select the formula from the data first. Without this the collections step
+            // maps e.g. ClassicAccel data onto whichever formula was selected before
+            // (Synchronous by default), the cast fails and the whole load is rejected.
+            return FormulaType.TryUpdateModelDirectly(data.FormulaType)
+                & Gain.TryUpdateModelDirectly(data.Gain);
         }
     }
 }

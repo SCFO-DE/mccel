@@ -177,7 +177,7 @@ namespace userspace_backend_tests.ModelTests
             var device = cfg.devices[0];
             Assert.AreEqual("DEFAULT_DEVICE_ID", device.id);
             Assert.AreEqual(1000, device.config.dpi);
-            Assert.AreEqual(1000, device.config.pollingRate);
+            Assert.AreEqual(0, device.config.pollingRate, "0 = automatic, the official default");
         }
 
         [TestMethod]

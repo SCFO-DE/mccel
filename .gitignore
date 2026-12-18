@@ -352,3 +352,6 @@ ASALocalRun/
 
 # BeatPulse healthcheck temp database
 healthchecksdb
+# mccel build output
+publish-*/
+installer-out/

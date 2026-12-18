@@ -7,7 +7,7 @@ namespace userspace_backend.Data
     {
         private bool showToastNotifications = true;
         private bool showConfirmModals = true;
-        private string theme = "System";
+        private string theme = "Dark";
         private string language = "en-US";
 
         public bool ShowToastNotifications

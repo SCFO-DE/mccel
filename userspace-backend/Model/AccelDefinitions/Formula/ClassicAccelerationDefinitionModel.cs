@@ -42,7 +42,7 @@ namespace userspace_backend.Model.AccelDefinitions.Formula
 
         public AccelArgs MapToDriver()
         {
-            return new AccelArgs
+            return userspace_backend.Common.DriverDefaults.Args() with
             {
                 mode = AccelMode.classic,
                 acceleration = Acceleration.ModelValue,

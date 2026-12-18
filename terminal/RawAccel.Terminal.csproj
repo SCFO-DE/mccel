@@ -1,0 +1,52 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    mccel: Raw Accel in the terminal, one small console program.
+      mccel              interactive terminal UI
+      mccel apply        apply the saved settings to the driver and exit (used at sign-in)
+    Same backend as before (userspace-backend + wrapper); no UI framework.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>mccel</AssemblyName>
+    <RootNamespace>RawAccel.Terminal</RootNamespace>
+    <Version>1.8.0</Version>
+    <Product>mccel</Product>
+    <AssemblyTitle>mccel</AssemblyTitle>
+    <ApplicationIcon>mccel.ico</ApplicationIcon>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <BaseOutputPath>bin\</BaseOutputPath>
+    <!-- Publish: precompiled code for a fast cold start; English-only resources. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="terminal-tests" />
+  </ItemGroup>
+
+  <!-- Keep the heap small: compact aggressively, give memory back when idle. -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+    <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- MIT: the license travels with the program. -->
+    <None Include="..\LICENSE" Link="LICENSE-RawAccel.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\userspace-backend\userspace-backend.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mccel: Raw Accel in your terminal</title>
+<meta name="description" content="mccel is a free, open-source terminal front end for the Raw Accel mouse acceleration driver. Opens running, closes to the tray, quits raw.">
+<meta property="og:title" content="mccel: Raw Accel in your terminal">
+<meta property="og:description" content="Opens running. Closes to the tray. Quits raw. A keyboard-first front end for the Raw Accel driver.">
+<meta property="og:image" content="https://scfo-de.github.io/mccel/assets/social.png">
+<meta property="og:url" content="https://scfo-de.github.io/mccel/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="icon" type="image/png" href="assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Dark on purpose: the page shows a dark terminal app, and its colors are the app's own. */
+  :root {
+    --bg: #0B0B0C;
+    --panel: #111114;
+    --line: #232328;
+    --ink: #F2F2F0;
+    --text: #C9C9C6;
+    --dim: #8A8A88;
+    --green: #4ADE80;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --wrap: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--sans); }
+  a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: #55555a; }
+  a:hover { text-decoration-color: var(--ink); }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+  code, kbd, .mono { font-family: var(--mono); font-size: .9em; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: var(--ink); background: var(--panel); white-space: nowrap; }
+
+  header.top { border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 18px var(--mono); letter-spacing: .02em; }
+  .brand img { width: 28px; height: 28px; }
+  nav.links { display: flex; gap: 22px; font-size: 15px; }
+  nav.links a { color: var(--dim); text-decoration: none; }
+  nav.links a:hover { color: var(--ink); }
+
+  .hero { padding: 88px 0 40px; }
+  .status { font: 600 14px var(--mono); color: var(--green); letter-spacing: .04em; margin: 0 0 22px; }
+  h1 { color: var(--ink); font: 600 clamp(38px, 6.2vw, 68px)/1.04 var(--sans); letter-spacing: -.025em; margin: 0 0 22px; max-width: 13em; }
+  .lede { font-size: clamp(18px, 2.1vw, 21px); color: var(--text); max-width: 34em; margin: 0 0 34px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 8px; font: 600 15px var(--sans); text-decoration: none; border: 1px solid var(--line); color: var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn.primary:hover { background: #fff; }
+  .btn:not(.primary):hover { border-color: #3a3a40; }
+  .fine { font-size: 14px; color: var(--dim); margin: 18px 0 0; }
+
+  .shot { margin: 56px 0 0; }
+  .shot img { width: 100%; border-radius: 12px; }
+
+  section { padding: 96px 0 0; }
+  h2 { color: var(--ink); font: 600 clamp(26px, 3.4vw, 36px)/1.15 var(--sans); letter-spacing: -.015em; margin: 0 0 14px; }
+  .sub { color: var(--dim); max-width: 40em; margin: 0 0 40px; }
+
+  /* The three states: the one idea the app is built around. */
+  .states { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .state { padding: 28px 26px 30px; }
+  .state + .state { border-left: 1px solid var(--line); }
+  .state .when { font: 600 13px var(--mono); color: var(--dim); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 14px; }
+  .state .then { font: 600 15px var(--mono); color: var(--ink); margin: 0 0 10px; }
+  .state .then.on { color: var(--green); }
+  .state p { margin: 0; font-size: 16px; }
+
+  dl.features { display: grid; grid-template-columns: 220px 1fr; margin: 0; border-top: 1px solid var(--line); }
+  dl.features dt, dl.features dd { padding: 18px 0; border-bottom: 1px solid var(--line); margin: 0; }
+  dl.features dt { color: var(--ink); font-weight: 600; padding-right: 24px; }
+
+  .keys { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; align-items: start; }
+  .keys img { border-radius: 12px; }
+  table.k { border-collapse: collapse; width: 100%; font-size: 16px; }
+  table.k td { padding: 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.k td:first-child { width: 42%; padding-right: 12px; }
+
+  ol.install { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+  ol.install li { counter-increment: step; display: grid; grid-template-columns: 56px 1fr; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  ol.install li::before { content: counter(step); font: 600 15px var(--mono); color: var(--dim); }
+  ol.install b { color: var(--ink); }
+  .note { margin: 22px 0 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; color: var(--dim); }
+
+  .credits p { max-width: 44em; }
+  footer { margin-top: 110px; border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 14px; color: var(--dim); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+  footer a { color: var(--dim); }
+
+  @media (max-width: 820px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 16px; }
+    nav.links a.hide-sm { display: none; }
+    .hero { padding-top: 56px; }
+    section { padding-top: 72px; }
+    .states { grid-template-columns: 1fr; }
+    .state + .state { border-left: 0; border-top: 1px solid var(--line); }
+    dl.features { grid-template-columns: 1fr; }
+    dl.features dt { padding-bottom: 2px; border-bottom: 0; }
+    dl.features dd { padding-top: 0; }
+    .keys { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/mark.svg" alt="" width="28" height="28">mccel</a>
+    <nav class="links" aria-label="Main">
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#install">Install</a>
+      <a href="https://github.com/SCFO-DE/mccel">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <p class="status">● RUNNING</p>
+      <h1>Raw Accel in your terminal.</h1>
+      <p class="lede">mccel is a keyboard-first front end for the Raw Accel driver. Open it and your curve is on. Close it and it keeps running in the tray. Quit it and your mouse is raw again.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/SCFO-DE/mccel/releases/latest">Download for Windows</a>
+        <a class="btn" href="https://github.com/SCFO-DE/mccel">Source on GitHub</a>
+      </div>
+      <p class="fine">Free and open source (MIT). Needs the official <a href="https://github.com/RawAccelOfficial/rawaccel/releases/tag/v1.7.1">Raw Accel driver</a>.</p>
+    </div>
+
+    <figure class="shot" style="margin-left:0;margin-right:0">
+      <img src="assets/screen-curve.svg" width="1088" height="754" alt="The mccel curve screen: status RUNNING, the profile settings on the left and the sensitivity chart on the right">
+    </figure>
+
+    <section id="how">
+      <h2>No Apply button. Three states.</h2>
+      <p class="sub">Most of the time you never think about mccel. It is always clear whether your curve is on.</p>
+      <div class="states">
+        <div class="state">
+          <p class="when">Window open</p>
+          <p class="then on">● Running</p>
+          <p>Your curve is on. Every change goes live as you type, and the chart shows where your hand is on the curve.</p>
+        </div>
+        <div class="state">
+          <p class="when">Window closed</p>
+          <p class="then on">● Running in the tray</p>
+          <p>The curve stays on. The tray icon is green, and you can switch profiles from it without opening anything.</p>
+        </div>
+        <div class="state">
+          <p class="when">Quit from the tray</p>
+          <p class="then">Raw mouse</p>
+          <p>The driver is cleared and read back. mccel says it is off only once the driver confirms it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>What is inside</h2>
+      <p class="sub">The official, signed Raw Accel driver and the same curve math as the official app. mccel adds no driver and changes nothing about how it works.</p>
+      <dl class="features">
+        <dt>Every curve</dt><dd>Off, linear, classic, power, natural, jump and synchronous, with gain and each curve's own settings, plus sensitivity, Y/X ratio and rotation.</dd>
+        <dt>Live chart</dt><dd>Sensitivity, velocity or gain. Press <kbd>M</kbd> to switch. If something else turns your curve off, the chart shows it.</dd>
+        <dt>Profiles</dt><dd>As many as you like, switched from the tray. Per mouse: DPI, polling rate, or no acceleration at all.</dd>
+        <dt>Share codes</dt><dd><kbd>C</kbd> copies your curve as a short code. <kbd>V</kbd> pastes one from a friend.</dd>
+        <dt>Your old settings</dt><dd>On first start mccel reads your Raw Accel 1.7 <code>settings.json</code>. It only reads that file and never changes it.</dd>
+        <dt>Tools</dt><dd>cm/360 for your game and DPI, a sensitivity converter, a real polling-rate test and a DPI check.</dd>
+        <dt>Safe by default</dt><dd>If the tray crashes or is killed, a tiny guard process makes the mouse raw. Signing out does the same.</dd>
+        <dt>Updates</dt><dd>Installed copies update themselves from the GitHub releases. Backups put everything in one file.</dd>
+      </dl>
+    </section>
+
+    <section id="keys">
+      <h2>Made for the keyboard</h2>
+      <p class="sub">Arrow keys to move and change, or type a command. Press <kbd>?</kbd> any time.</p>
+      <div class="keys">
+        <img src="assets/screen-help.svg" width="1088" height="754" alt="The mccel help overlay listing every key and command">
+        <table class="k">
+          <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>Move, change a value</td></tr>
+          <tr><td><kbd>0</kbd>–<kbd>9</kbd></td><td>Type a value</td></tr>
+          <tr><td><kbd>Tab</kbd> <kbd>1</kbd>–<kbd>5</kbd></td><td>Switch pages</td></tr>
+          <tr><td><kbd>U</kbd></td><td>Undo</td></tr>
+          <tr><td><kbd>Q</kbd></td><td>Close; keeps running in the tray</td></tr>
+          <tr><td><code>:sens 1.2</code></td><td>Set any row by its name</td></tr>
+          <tr><td><code>:match cs2 1.1</code></td><td>Convert a sensitivity</td></tr>
+          <tr><td><code>:hz</code></td><td>Test the real polling rate</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install</h2>
+      <p class="sub">Windows 10 or 11, 64-bit.</p>
+      <ol class="install">
+        <li><div><b>Install the Raw Accel driver.</b> Download the official <a href="https://github.com/RawAccelOfficial/rawaccel/releases/tag/v1.7.1">Raw Accel 1.7.1</a>, run <code>installer.exe</code> and restart. mccel uses this driver and does not ship one.</div></li>
+        <li><div><b>Install mccel.</b> Run <code>mccel-win-Setup.exe</code> from the <a href="https://github.com/SCFO-DE/mccel/releases/latest">latest release</a>. The installer is not code-signed, so Windows may warn once: choose More info, then Run anyway.</div></li>
+        <li><div><b>Open mccel</b> from the Start menu. Your curve is on as soon as it shows <span class="mono" style="color:var(--green)">● RUNNING</span>.</div></li>
+      </ol>
+      <p class="note">Also using the official Raw Accel app? Use one at a time. Both write to the same driver, and the last one to write wins. On anti-cheat, read the <a href="https://github.com/RawAccelOfficial/rawaccel/blob/master/doc/FAQ.md">Raw Accel FAQ</a>.</p>
+    </section>
+
+    <section class="credits">
+      <h2>Built on Raw Accel</h2>
+      <p>The driver, the curve math and the settings model are the work of a1xd, Jacob Palecki and the <a href="https://github.com/RawAccelOfficial/rawaccel/graphs/contributors">Raw Accel contributors</a>. mccel adds a terminal front end and a tray on top. If it helps you, <a href="https://github.com/RawAccelOfficial/rawaccel">star the original project</a> too.</p>
+      <p class="fine">mccel is an independent project, not affiliated with or endorsed by the Raw Accel team.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>mccel · MIT License</span>
+    <span><a href="https://github.com/SCFO-DE/mccel">GitHub</a> · <a href="https://github.com/SCFO-DE/mccel/releases">Releases</a> · <a href="https://github.com/RawAccelOfficial/rawaccel">Raw Accel</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -20,7 +20,7 @@ namespace userspace_backend.Model.AccelDefinitions
 
         public AccelArgs MapToDriver()
         {
-            return new AccelArgs()
+            return userspace_backend.Common.DriverDefaults.Args() with
             {
                 mode = AccelMode.noaccel,
             };

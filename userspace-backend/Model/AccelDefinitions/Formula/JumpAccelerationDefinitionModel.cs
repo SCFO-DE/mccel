@@ -13,9 +13,9 @@ namespace userspace_backend.Model.AccelDefinitions.Formula
         : EditableSettingsSelectable<JumpAccel, FormulaAccel>,
         IJumpAccelerationDefinitionModel
     {
-        public const string SmoothDIKey = $"{nameof(ClassicAccelerationDefinitionModel)}.{nameof(Smooth)}";
-        public const string InputDIKey = $"{nameof(ClassicAccelerationDefinitionModel)}.{nameof(Input)}";
-        public const string OutputDIKey = $"{nameof(ClassicAccelerationDefinitionModel)}.{nameof(Output)}";
+        public const string SmoothDIKey = $"{nameof(JumpAccelerationDefinitionModel)}.{nameof(Smooth)}";
+        public const string InputDIKey = $"{nameof(JumpAccelerationDefinitionModel)}.{nameof(Input)}";
+        public const string OutputDIKey = $"{nameof(JumpAccelerationDefinitionModel)}.{nameof(Output)}";
 
         public JumpAccelerationDefinitionModel(
             [FromKeyedServices(SmoothDIKey)]IEditableSettingSpecific<double> smooth,
@@ -36,7 +36,7 @@ namespace userspace_backend.Model.AccelDefinitions.Formula
 
         public AccelArgs MapToDriver()
         {
-            return new AccelArgs
+            return userspace_backend.Common.DriverDefaults.Args() with
             {
                 mode = AccelMode.jump,
                 smooth = Smooth.ModelValue,
